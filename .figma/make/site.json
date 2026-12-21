@@ -1,0 +1,11 @@
+{
+  "title": "Kano Engineering Profile Website",
+  "description": "This web application allows engineers to create and customize professional profile websites, showcasing their skills, projects, and experience to attract opportunities.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
