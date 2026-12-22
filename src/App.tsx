@@ -3,20 +3,29 @@ import battleBotSideView from "./assets/battlebot/side-view-bright.jpg";
 import battleBotAssembly from "./assets/battlebot/cad-assembly.png";
 import battleBotFlipperLowered from "./assets/battlebot/cad-flipper-lowered.png";
 import battleBotFlipperRaised from "./assets/battlebot/cad-flipper-raised.png";
-import battleBotPrototype from "./assets/battlebot/report-prototype.jpg";
+import battleBotFinished from "./assets/battlebot/report-finished-bot.jpg";
+import battleBotEarlyPrint from "./assets/battlebot/early-flipper-print.webp";
+import battleBotEarlyCad from "./assets/battlebot/early-flipper-cad.png";
 import battleBotControls from "./assets/battlebot/report-controls.png";
 import battleBotFlipperTest from "./assets/battlebot/early-flipper-test.mp4";
 import battleBotFlipperPoster from "./assets/battlebot/early-flipper-test.jpg";
+import battleBotWorkbench from "./assets/battlebot/workbench.webp";
+import battleBotFinals from "./assets/battlebot/finals.webp";
+import battleBotTeam from "./assets/battlebot/team.webp";
+import creoProficiencyBadge from "./assets/badges/creo-proficiency.png";
+import creoRoleBadge from "./assets/badges/creo-role.png";
+import excelBadge from "./assets/badges/excel.png";
+import wordBadge from "./assets/badges/word.png";
 
-type ImageDetails = {
+type ProjectPhoto = {
+  src: string;
   alt: string;
   caption: string;
 };
 
-type ProjectPhoto = ImageDetails & ({ file: string } | { src: string });
-
 type ProjectVideo = { src: string; poster: string; title: string; caption: string };
-type ProcessEntry = { summary: string; photo?: ProjectPhoto; video?: ProjectVideo };
+type PhotoGalleryData = { label: string; photos: ProjectPhoto[]; lead?: boolean };
+type ProcessEntry = { title: string; summary: string; video?: ProjectVideo; gallery?: PhotoGalleryData };
 
 const battleBotStory = {
   overview:
@@ -28,55 +37,48 @@ const battleBotStory = {
   },
   gallery: [
     {
-      file: "workbench",
+      src: battleBotWorkbench,
       alt: "The BattleBot’s open chassis on a workbench, with its wheels, electronics, and raised flipper visible",
       caption: "On the bench · Inside the chassis",
     },
     {
-      file: "finals",
+      src: battleBotFinals,
       alt: "The orange BattleBot and other robots in the competition arena, with spectators around the perimeter",
       caption: "Competition finals · Arena view",
     },
     {
-      file: "team",
+      src: battleBotTeam,
       alt: "Four team members posing together with their BattleBot",
       caption: "The ME 444 team · With the finished bot",
     },
   ],
-  design: [
-    {
-      src: battleBotAssembly,
-      alt: "Exploded CAD view of the BattleBot with numbered callouts and a parts list",
-      caption: "Exploded assembly and parts list",
-    },
-    {
-      src: battleBotFlipperLowered,
-      alt: "Side-view CAD render with the yellow flipper tip lowered to the floor",
-      caption: "Flipper lowered",
-    },
-    {
-      src: battleBotFlipperRaised,
-      alt: "Side-view CAD render with the yellow flipper tip raised above the chassis",
-      caption: "Flipper raised",
-    },
-  ],
   process: {
     "01": {
+      title: "Choosing a flipper",
       summary: "We compared passive wedges, pushers, motor-driven lifters, and flippers. The flipper stood out: it could store energy from a small motor and release it quickly, and it gave KROW-37 a way to right itself if overturned. The entire robot had to fit within a 10 × 10 × 10 in envelope, weigh no more than 5 lb, and run on the supplied battery.",
     },
     "02": {
-      summary: "We paired the spring-loaded flipper with a low wedge and two independently driven rear wheels. The wedge kept the front close to the floor, while the TPU wheels gave us grip on vinyl. The self-locking worm gear let the flipper stay loaded without the motor continuously drawing power.",
-    },
-    "03": {
-      summary: "We printed the custom parts in PETG so we could revise and reprint them between tests. The chassis and flipper base were printed as a single piece, eliminating a bolted joint. Early versions had multiple spring mounting points so we could test different positions without reprinting the main parts.",
-      photo: {
-        src: battleBotPrototype,
-        alt: "Completed orange and black KROW-37 prototype on a workbench",
-        caption: "Completed KROW-37 prototype · Report figure 8",
+      title: "Early flipper design",
+      summary: "We modeled the flipper arm, cam, and supports in CAD, then made an early print to check how they fit together. The rows of mounting holes let us try different spring positions without reprinting the arm or base.",
+      gallery: {
+        label: "Early flipper design",
+        photos: [
+          {
+            src: battleBotEarlyCad,
+            alt: "Early CAD model of the flipper arm, cam, and support plates",
+            caption: "Early flipper CAD model",
+          },
+          {
+            src: battleBotEarlyPrint,
+            alt: "Red 3D-printed flipper mechanism with rows of adjustment holes in the arm and base",
+            caption: "Early 3D-printed flipper",
+          },
+        ],
       },
     },
-    "04": {
-      summary: "The printed cam drive shaft repeatedly broke during testing. At the first competition, a different failure showed up: a loose wire briefly cut control to the right wheel. The match exposed a reliability problem that bench tests hadn’t caught.",
+    "03": {
+      title: "Prototyping in PLA",
+      summary: "We 3D-printed the early prototypes in PLA and tested the flipper as a standalone mechanism. The tabletop clip shows an early trial: the flipper tips the orange chassis onto its side before the mechanism was integrated into the finished bot.",
       video: {
         src: battleBotFlipperTest,
         poster: battleBotFlipperPoster,
@@ -84,23 +86,58 @@ const battleBotStory = {
         caption: "A standalone flipper prototype tips the orange chassis onto its side during a tabletop test. Silent clip.",
       },
     },
+    "04": {
+      title: "What failed on the bench",
+      summary: "The printed cam drive shaft repeatedly broke during testing. The spring-position trials also showed that the chassis was stable without fine-tuning the spring angle, so we didn’t need to carry all of those adjustment points into the final build.",
+    },
     "05": {
-      summary: "We replaced the printed cam drive shaft with a steel D-shaft and removed the extra spring mounting positions once testing showed that the chassis was stable without fine-tuning the spring angle. We also secured the loose drive wire before the final. That was a match-day fix, not a permanent wiring redesign.",
+      title: "Revising the final build",
+      summary: "We replaced the printed cam drive shaft with a steel D-shaft and removed the extra spring mounting positions. We switched from PLA to PETG for the finalized printed parts and printed the chassis and flipper base as a single piece, eliminating a bolted joint.",
     },
     "06": {
-      summary: "We could steer while operating the flipper, and one battery charge lasted both rounds. The wider chassis helped with stability but made the bot less maneuverable than we wanted. For another iteration, we’d move the breadboard wiring to soldered perfboard and revisit the chassis width without giving up that stability.",
-      photo: {
-        src: battleBotControls,
-        alt: "RemoteXY interface showing the drive joystick, a manual slider, and Prime and Flip buttons",
-        caption: "RemoteXY driver controls · Report figure 7",
-      },
+      title: "Match-day troubleshooting",
+      summary: "A loose wire briefly cut control to the right wheel in the first round. We secured the wire before the final. That got us through the event, but it wasn’t a permanent fix for the wiring.",
     },
   } satisfies Record<string, ProcessEntry> as Record<string, ProcessEntry>,
-  outcome: "KROW-37 won both competition rounds without taking damage from other robots. At 2.9 lb, it was comfortably below the 5 lb limit. We didn’t test how it would hold up against arena traps, so trap resistance remained unverified.",
+  outcome: "KROW-37 won both rounds on one battery charge and took no damage from other robots. The wider chassis improved stability but made the bot less maneuverable. Arena-trap resistance remained untested.",
+  nextSteps: "For another iteration, we’d move the breadboard wiring to soldered perfboard and explore a narrower chassis without giving up stability.",
+  outcomePhoto: {
+    src: battleBotFinished,
+    alt: "Finished orange and black KROW-37 BattleBot on a workbench",
+    caption: "Finished KROW-37 · Report figure 8",
+  },
   metrics: [
     ["Competition rounds won", "2 of 2"],
     ["Finished weight", "2.9 lb"],
   ],
+  breakdown: {
+    assembly: {
+      label: "Finished KROW-37 assembly",
+      lead: true,
+      photos: [
+        {
+          src: battleBotAssembly,
+          alt: "Exploded CAD view of the BattleBot with numbered callouts and a parts list",
+          caption: "Exploded assembly and parts list",
+        },
+        {
+          src: battleBotFlipperLowered,
+          alt: "Side-view CAD render with the yellow flipper tip lowered to the floor",
+          caption: "Flipper lowered",
+        },
+        {
+          src: battleBotFlipperRaised,
+          alt: "Side-view CAD render with the yellow flipper tip raised above the chassis",
+          caption: "Flipper raised",
+        },
+      ],
+    },
+    controls: {
+      src: battleBotControls,
+      alt: "RemoteXY interface showing the drive joystick, a manual slider, and Prime and Flip buttons",
+      caption: "RemoteXY driver controls · Report figure 7",
+    },
+  },
 };
 
 const projects = [
@@ -154,25 +191,25 @@ const credentials = [
     id: "bf139530-6807-420e-956b-7292b8e4f70d",
     title: "PTC Certified: Creo Product Proficiency",
     issuer: "PTC",
-    artwork: "creo-proficiency",
+    artwork: creoProficiencyBadge,
   },
   {
     id: "c8225bf9-9b43-4a83-9777-7b2108ca73e7",
     title: "PTC Creo Qualified Role: Design Engineer I",
     issuer: "PTC",
-    artwork: "creo-role",
+    artwork: creoRoleBadge,
   },
   {
     id: "786e2775-76c7-473e-b5fe-1aa03ed1c03d",
     title: "Microsoft Excel 2021 Introductory",
     issuer: "Pearson Higher Education",
-    artwork: "excel",
+    artwork: excelBadge,
   },
   {
     id: "b4e3150b-0089-4d1e-b55e-b1646abf1127",
     title: "Microsoft Word 2021 Introductory",
     issuer: "Pearson Higher Education",
-    artwork: "word",
+    artwork: wordBadge,
   },
 ];
 
@@ -198,7 +235,7 @@ function CredentialCard({ credential }: { credential: (typeof credentials)[numbe
           height={56}
           loading="lazy"
           onError={() => setImageFailed(true)}
-          src={`${import.meta.env.BASE_URL}badges/${credential.artwork}.png`}
+          src={credential.artwork}
           width={56}
         />
       )}
@@ -238,30 +275,30 @@ function PhotoImage({ photo, className, loading }: {
       className={className}
       loading={loading}
       onError={() => setImageFailed(true)}
-      src={"src" in photo ? photo.src : `${import.meta.env.BASE_URL}projects/battlebot/${photo.file}.webp`}
+      src={photo.src}
     />
   );
 }
 
-function DesignGallery({ drawings }: { drawings: (ImageDetails & { src: string })[] }) {
+function PhotoGallery({ gallery, className = "" }: { gallery: PhotoGalleryData; className?: string }) {
   return (
-    <section aria-label="BattleBot CAD drawings" className="grid min-w-0 gap-4 sm:grid-cols-2 md:col-span-2 md:col-start-2">
-      {drawings.map((drawing, index) => (
+    <section aria-label={gallery.label} className={`grid min-w-0 gap-4 sm:grid-cols-2 ${className}`}>
+      {gallery.photos.map((photo, index) => (
         <figure
-          key={drawing.src}
-          className={`min-w-0 rounded-xl border-2 border-ink bg-white ${index === 0 ? "sm:col-span-2" : ""}`}
+          key={photo.src}
+          className={`min-w-0 rounded-xl border-2 border-ink bg-white ${gallery.lead && index === 0 ? "sm:col-span-2" : ""}`}
         >
           <PhotoImage
-            className={`block w-full rounded-t-[10px] bg-[#e7e8ea] object-contain ${index === 0 ? "aspect-[1338/866]" : "aspect-[3/2]"}`}
+            className={`block w-full rounded-t-[10px] bg-[#e7e8ea] object-contain ${gallery.lead ? (index === 0 ? "aspect-[1338/866]" : "aspect-[3/2]") : "aspect-[4/3]"}`}
             loading="lazy"
-            photo={drawing}
+            photo={photo}
           />
           <figcaption className="flex flex-wrap items-center justify-between gap-x-4 border-t-2 border-ink px-4 py-1">
-            <span className="py-2 font-mono text-sm">{drawing.caption}</span>
+            <span className="py-2 font-mono text-sm">{photo.caption}</span>
             <a
-              aria-label={`Open full-size image: ${drawing.caption} (opens in a new tab)`}
+              aria-label={`Open full-size image: ${photo.caption} (opens in a new tab)`}
               className="inline-flex min-h-11 items-center gap-1 rounded-sm text-sm font-bold text-cobalt underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
-              href={drawing.src}
+              href={photo.src}
               rel="noopener noreferrer"
               target="_blank"
             >
@@ -463,7 +500,7 @@ function ProjectPage({ project }: { project: (typeof projects)[number] }) {
               </h2>
               <div className="grid gap-4 md:grid-cols-3">
                 {project.story.gallery.map((photo) => (
-                  <figure key={photo.file} className="overflow-hidden rounded-xl border-2 border-ink bg-white">
+                  <figure key={photo.src} className="overflow-hidden rounded-xl border-2 border-ink bg-white">
                     <PhotoImage className="block aspect-[3/2] w-full object-cover" loading="lazy" photo={photo} />
                     <figcaption className="border-t-2 border-ink px-4 py-3 font-mono text-sm">
                       {photo.caption}
@@ -479,15 +516,14 @@ function ProjectPage({ project }: { project: (typeof projects)[number] }) {
           <div className="mx-auto max-w-7xl px-5 py-16 md:px-10 md:py-24">
             <p className="eyebrow">The process</p>
             <h2 className="mt-4 max-w-3xl text-4xl font-bold tracking-tight md:text-6xl">
-              Engineering is an iterative loop.
+              {project.story ? "From early prints to match day" : "Engineering is an iterative loop."}
             </h2>
             <div className="mt-14">
               {processSteps.map((step) => {
-                const designDrawings = step.number === "02" ? project.story?.design : undefined;
                 const entry = project.story?.process[step.number];
-                const processPhoto = entry?.photo;
+                const processGallery = entry?.gallery;
                 const processVideo = entry?.video;
-                const wideCopy = designDrawings || (entry && !processPhoto && !processVideo);
+                const wideCopy = processGallery || (entry && !processVideo);
 
                 return (
                 <article
@@ -499,7 +535,7 @@ function ProjectPage({ project }: { project: (typeof projects)[number] }) {
                   </p>
                   <div className={wideCopy ? "md:col-span-2" : undefined}>
                     <h3 className="text-3xl font-bold tracking-tight">
-                      {step.title}
+                      {entry?.title ?? step.title}
                     </h3>
                     <p className={entry ? "mt-4 max-w-2xl text-base leading-7 text-ink" : "mt-4 max-w-md text-sm leading-6 text-ink/60"}>
                       {entry?.summary ?? step.prompt}
@@ -524,17 +560,10 @@ function ProjectPage({ project }: { project: (typeof projects)[number] }) {
                       </div>
                     )}
                   </div>
-                  {designDrawings ? (
-                    <DesignGallery drawings={designDrawings} />
+                  {processGallery ? (
+                    <PhotoGallery gallery={processGallery} className="md:col-span-2 md:col-start-2" />
                   ) : processVideo ? (
                     <ProcessVideo clip={processVideo} />
-                  ) : processPhoto ? (
-                    <figure className="min-w-0 self-start overflow-hidden rounded-xl border-2 border-ink bg-paper">
-                      <PhotoImage className="block aspect-[4/3] w-full object-contain" loading="lazy" photo={processPhoto} />
-                      <figcaption className="border-t-2 border-ink px-4 py-3 font-mono text-sm">
-                        {processPhoto.caption}
-                      </figcaption>
-                    </figure>
                   ) : !entry ? (
                     <ImagePlaceholder label={`${step.title} documentation`} />
                   ) : null}
@@ -547,9 +576,9 @@ function ProjectPage({ project }: { project: (typeof projects)[number] }) {
 
         <section className="mx-auto grid max-w-7xl gap-10 px-5 py-20 md:grid-cols-2 md:px-10 md:py-28">
           <div>
-            <p className="eyebrow">Final outcome</p>
+            <p className="eyebrow">{project.story ? "Competition results" : "Final outcome"}</p>
             <h2 className="mt-4 text-4xl font-bold tracking-tight md:text-5xl">
-              What worked—and what’s next.
+              {project.story ? "Two rounds, two wins" : "What worked—and what’s next."}
             </h2>
           </div>
           <div>
@@ -557,6 +586,11 @@ function ProjectPage({ project }: { project: (typeof projects)[number] }) {
               {project.story?.outcome ??
                 "Summarize the final performance, what you learned, and the next improvement you would make with more time."}
             </p>
+            {project.story && (
+              <p className="mt-4 text-base leading-7 text-ink">
+                <strong>What we’d change:</strong> {project.story.nextSteps}
+              </p>
+            )}
             <div className="mt-8 grid grid-cols-2 gap-4">
               {(project.story?.metrics ?? [["Key result", "Add metric"], ["Iterations", "Add count"]]).map(([label, value]) => (
                 <div key={label} className="rounded-2xl border-2 border-ink p-4 sm:p-5">
@@ -566,7 +600,47 @@ function ProjectPage({ project }: { project: (typeof projects)[number] }) {
               ))}
             </div>
           </div>
+          {project.story?.outcomePhoto && (
+            <figure className="overflow-hidden rounded-xl border-2 border-ink bg-white md:col-span-2">
+              <PhotoImage
+                className="block aspect-[4/3] max-h-[34rem] w-full bg-paper object-contain"
+                loading="lazy"
+                photo={project.story.outcomePhoto}
+              />
+              <figcaption className="border-t-2 border-ink px-4 py-3 font-mono text-sm">
+                {project.story.outcomePhoto.caption}
+              </figcaption>
+            </figure>
+          )}
         </section>
+        {project.story && (
+          <section aria-labelledby="finished-bot" className="border-t-2 border-ink bg-white">
+            <div className="mx-auto max-w-7xl px-5 py-16 md:px-10 md:py-24">
+              <p className="eyebrow">Final build breakdown</p>
+              <h2 id="finished-bot" className="mt-4 text-4xl font-bold tracking-tight md:text-5xl">
+                Inside KROW-37
+              </h2>
+              <p className="mt-4 max-w-2xl text-base leading-7 text-ink">
+                The finished bot paired a spring-loaded flipper with a low wedge and two independently driven rear wheels. The drawings show how those systems fit together and where the flipper sits before and after it fires.
+              </p>
+              <PhotoGallery gallery={project.story.breakdown.assembly} className="mt-8" />
+              <div className="mt-10 grid items-start gap-5 border-t-2 border-ink/20 pt-8 md:grid-cols-[0.8fr_1.2fr] md:gap-10">
+                <div>
+                  <h3 className="text-2xl font-bold tracking-tight">Driver controls</h3>
+                  <p className="mt-3 max-w-lg text-base leading-7 text-ink">
+                    We drove with a RemoteXY joystick and used separate Prime and Flip buttons, so steering and flipper operation could happen at the same time.
+                  </p>
+                </div>
+                <figure className="min-w-0 overflow-hidden rounded-xl border-2 border-ink bg-paper">
+                  <PhotoImage className="block aspect-[1299/597] w-full object-contain" loading="lazy" photo={project.story.breakdown.controls} />
+                  <figcaption className="border-t-2 border-ink px-4 py-3 font-mono text-sm">
+                    {project.story.breakdown.controls.caption}
+                  </figcaption>
+                </figure>
+              </div>
+            </div>
+          </section>
+        )}
       </main>
 
       <footer className="border-t-2 border-ink bg-yellow">
