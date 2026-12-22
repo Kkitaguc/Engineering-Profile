@@ -1,4 +1,5 @@
 import { useState } from "react";
+import battleBotHighlights from "./assets/battlebot/BattleBotsHighlights.mp4";
 import battleBotSideView from "./assets/battlebot/side-view-bright.jpg";
 import battleBotAssembly from "./assets/battlebot/cad-assembly.png";
 import battleBotFlipperLowered from "./assets/battlebot/cad-flipper-lowered.png";
@@ -9,6 +10,7 @@ import battleBotEarlyCad from "./assets/battlebot/early-flipper-cad.png";
 import battleBotControls from "./assets/battlebot/report-controls.png";
 import battleBotFlipperTest from "./assets/battlebot/early-flipper-test.mp4";
 import battleBotFlipperPoster from "./assets/battlebot/early-flipper-test.jpg";
+import battleBotFinalPrecompPerformance from "./assets/battlebot/final_precomp_performance.mp4";
 import battleBotWorkbench from "./assets/battlebot/workbench.webp";
 import battleBotFinals from "./assets/battlebot/finals.webp";
 import battleBotTeam from "./assets/battlebot/team.webp";
@@ -34,6 +36,12 @@ const battleBotStory = {
     src: battleBotSideView,
     alt: "Side view of the orange and black BattleBot with its yellow flipper arm",
     caption: "The finished BattleBot · Side profile",
+  },
+  heroVideo: {
+    src: battleBotHighlights,
+    poster: battleBotFinals,
+    title: "BattleBots Highlights",
+    caption: "BattleBots highlights.",
   },
   gallery: [
     {
@@ -93,10 +101,27 @@ const battleBotStory = {
     "05": {
       title: "Revising the final build",
       summary: "We replaced the printed cam drive shaft with a steel D-shaft and removed the extra spring mounting positions. We switched from PLA to PETG for the finalized printed parts and printed the chassis and flipper base as a single piece, eliminating a bolted joint.",
+      video: {
+        src: battleBotFinalPrecompPerformance,
+        poster: battleBotFinals,
+        title: "Pre-competition performance",
+        caption: "Final BattleBot pre-competition performance test.",
+      },
     },
     "06": {
       title: "Match-day troubleshooting",
       summary: "A loose wire briefly cut control to the right wheel in the first round. We secured the wire before the final. That got us through the event, but it wasn’t a permanent fix for the wiring.",
+      gallery: {
+        label: "Match-day troubleshooting",
+        lead: true,
+        photos: [
+          {
+            src: battleBotSideView,
+            alt: "Side view of the orange and black BattleBot with its yellow flipper arm",
+            caption: "The finished BattleBot · Side profile",
+          },
+        ],
+      },
     },
   } satisfies Record<string, ProcessEntry> as Record<string, ProcessEntry>,
   outcome: "KROW-37 won both rounds on one battery charge and took no damage from other robots. The wider chassis improved stability but made the bot less maneuverable. Arena-trap resistance remained untested.",
@@ -479,16 +504,20 @@ function ProjectPage({ project }: { project: (typeof projects)[number] }) {
           )}
           <div className={`mt-10 rounded-3xl border-2 border-ink p-4 ${project.color}`}>
             {project.story ? (
-              <figure className="overflow-hidden rounded-xl border-2 border-ink bg-paper">
-                <PhotoImage
-                  className="block aspect-[3/2] w-full object-cover"
-                  loading="eager"
-                  photo={project.story.hero}
-                />
-                <figcaption className="border-t-2 border-ink px-4 py-3 font-mono text-sm">
-                  {project.story.hero.caption}
-                </figcaption>
-              </figure>
+              project.story.heroVideo ? (
+                <ProcessVideo clip={project.story.heroVideo} />
+              ) : (
+                <figure className="overflow-hidden rounded-xl border-2 border-ink bg-paper">
+                  <PhotoImage
+                    className="block aspect-[3/2] w-full object-cover"
+                    loading="eager"
+                    photo={project.story.hero}
+                  />
+                  <figcaption className="border-t-2 border-ink px-4 py-3 font-mono text-sm">
+                    {project.story.hero.caption}
+                  </figcaption>
+                </figure>
+              )
             ) : (
               <ImagePlaceholder label="Final project hero" />
             )}
