@@ -36,7 +36,7 @@ jobs:
         run: npm run build
       - name: Generate static project routes
         run: |
-          for project in battlebot rocky-walking-toy lemontron-printer macropad; do
+          for project in rocky-walking-toy battlebot macropad; do
             mkdir -p "dist/projects/$project"
             cp dist/index.html "dist/projects/$project/index.html"
           done

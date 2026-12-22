@@ -1,6 +1,7 @@
 import { useState } from "react";
 import battleBotHighlights from "./assets/battlebot/BattleBotsHighlights.mp4";
 import battleBotSideView from "./assets/battlebot/side-view-bright.jpg";
+import rockyStanced from "./assets/RockyPHM/rocky_stanced.png";
 import battleBotAssembly from "./assets/battlebot/cad-assembly.png";
 import battleBotFlipperLowered from "./assets/battlebot/cad-flipper-lowered.png";
 import battleBotFlipperRaised from "./assets/battlebot/cad-flipper-raised.png";
@@ -165,10 +166,43 @@ const battleBotStory = {
   },
 };
 
-const projects = [
+type PortfolioProject = {
+  slug: string;
+  number: string;
+  title: string;
+  type: string;
+  note: string;
+  color: string;
+  course: string | null;
+  overview?: string;
+  role?: string;
+  story?: typeof battleBotStory;
+  thumbnail?: ProjectPhoto;
+  hidden?: boolean;
+};
+
+const projects: PortfolioProject[] = [
+  {
+    slug: "rocky-walking-toy",
+    number: "01",
+    title: "Rocky PHM Walking Toy",
+    type: "ME 444 · Toy Design · Team Project",
+    note: "A fully-articulated, movie-accurate Rocky Toy based off Project Hail Mary, made for the final project for ME 444.",
+    color: "bg-[#f2c94c]",
+    course: "ME 444 — Toy Design",
+    overview:
+      "This Rocky robot was the path we decided to take for the Action Toy project for ME 444. It features interactive speech-to-text action prompting, a chassis with 4 2-DOF legs and a 5th single-DOF leg, along with claws capable of grabbing objects and performing the famous \"thumbs down\" movement.",
+    role:
+      "Designed the main body and rock-like outer shell using Creo and Blender, and assembled the final full assembly.",
+    thumbnail: {
+      src: rockyStanced,
+      alt: "Rocky, a walking toy with a small display for a face, standing upright",
+      caption: "Rocky standing upright",
+    },
+  },
   {
     slug: "battlebot",
-    number: "01",
+    number: "02",
     title: "BattleBot",
     type: "ME 444 · Toy Design · Team Project",
     note: "A team-built flipper bot with high-traction TPU wheels, made for our ME 444 midterm.",
@@ -177,33 +211,27 @@ const projects = [
     story: battleBotStory,
   },
   {
-    slug: "rocky-walking-toy",
-    number: "02",
-    title: "Rocky PHM Walking Toy",
-    type: "ME 444 · Toy Design · Team Project",
-    note: "Concept sketches, mechanism development, and final prototype coming soon.",
-    color: "bg-[#f2c94c]",
-    course: "ME 444 — Toy Design",
-  },
-  {
-    slug: "lemontron-printer",
-    number: "03",
-    title: "Lemontron Printer Build",
-    type: "3D Printing · Machine Build",
-    note: "Build process, hardware choices, and test prints coming soon.",
-    color: "bg-[#82c8a0]",
-    course: null,
-  },
-  {
     slug: "macropad",
-    number: "04",
+    number: "03",
     title: "Macropad",
     type: "Electronics · Product Design",
     note: "PCB, enclosure, firmware, and final assembly coming soon.",
     color: "bg-[#8aa7ff]",
     course: null,
   },
+  {
+    slug: "lemontron-printer",
+    number: "04",
+    title: "Lemontron Printer Build",
+    type: "3D Printing · Machine Build",
+    note: "Build process, hardware choices, and test prints coming soon.",
+    color: "bg-[#82c8a0]",
+    course: null,
+    hidden: true,
+  },
 ];
+
+const visibleProjects = projects.filter((project) => !project.hidden);
 
 const experience = [
   ["2026", "Systems Engineering Intern", "Bosch · Yokohama, Japan"],
@@ -336,7 +364,9 @@ function PhotoGallery({ gallery, className = "" }: { gallery: PhotoGalleryData; 
   );
 }
 
-function ProjectCard({ project }: { project: (typeof projects)[number] }) {
+function ProjectCard({ project }: { project: PortfolioProject }) {
+  const thumbnail = project.story?.hero ?? project.thumbnail;
+
   return (
     <a className="group block" href={`${import.meta.env.BASE_URL}projects/${project.slug}`}>
       <article className="overflow-hidden rounded-3xl border-2 border-ink bg-white shadow-[5px_5px_0_#172036] transition-transform duration-200 group-hover:-translate-y-1">
@@ -346,11 +376,11 @@ function ProjectCard({ project }: { project: (typeof projects)[number] }) {
           <div className="absolute left-5 top-5 z-10 rounded-full border-2 border-ink bg-paper px-3 py-1 font-mono text-xs font-bold">
             PROJECT {project.number}
           </div>
-          {project.story ? (
+          {thumbnail ? (
             <PhotoImage
               className="absolute inset-0 h-full w-full object-cover"
               loading="lazy"
-              photo={project.story.hero}
+              photo={thumbnail}
             />
           ) : (
             <div className="grid size-28 place-items-center rounded-full border-2 border-dashed border-ink/50 font-mono text-center text-[10px] uppercase tracking-widest text-ink/70 transition-transform duration-300 group-hover:rotate-6">
@@ -455,7 +485,7 @@ function ProcessVideo({ clip }: { clip: ProjectVideo }) {
   );
 }
 
-function ProjectPage({ project }: { project: (typeof projects)[number] }) {
+function ProjectPage({ project }: { project: PortfolioProject }) {
   return (
     <div className="min-h-screen bg-paper text-ink">
       <header className="mx-auto flex max-w-7xl items-center justify-between px-5 py-6 md:px-10">
@@ -479,6 +509,7 @@ function ProjectPage({ project }: { project: (typeof projects)[number] }) {
             </p>
             <p className="max-w-2xl text-lg leading-8 text-ink/65">
               {project.story?.overview ??
+                project.overview ??
                 "Add a short project overview here: the challenge, your role, the timeline, and what you ultimately built."}
             </p>
           </div>
@@ -488,7 +519,7 @@ function ProjectPage({ project }: { project: (typeof projects)[number] }) {
                 ["Course", project.course],
                 ["Institution", "Purdue University"],
                 ["Format", "Team project"],
-                ["My role", project.story ? "Team member · Group 37" : "Add your responsibilities"],
+                ["My role", project.role ?? (project.story ? "Team member · Group 37" : "Add your responsibilities")],
               ].map(([label, value]) => (
                 <div
                   className="border-ink py-5 md:border-r-2 md:px-5 md:first:pl-0 md:last:border-r-0"
@@ -743,7 +774,7 @@ function Portfolio() {
               </h2>
             </div>
             <div className="grid gap-7 text-ink md:grid-cols-2">
-              {projects.map((project) => (
+              {visibleProjects.map((project) => (
                 <ProjectCard key={project.number} project={project} />
               ))}
             </div>
@@ -847,7 +878,7 @@ export default function App() {
     ? `/${window.location.pathname.slice(basePath.length)}`
     : window.location.pathname;
   const slug = pathname.match(/^\/projects\/([^/]+)\/?$/)?.[1];
-  const project = projects.find((item) => item.slug === slug);
+  const project = visibleProjects.find((item) => item.slug === slug);
 
   if (project) {
     return <ProjectPage project={project} />;
