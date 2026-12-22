@@ -34,8 +34,13 @@ jobs:
         run: npm ci
       - name: Build
         run: npm run build
-      - name: Add GitHub Pages SPA fallback
-        run: cp dist/index.html dist/404.html
+      - name: Generate static project routes
+        run: |
+          for project in battlebot rocky-walking-toy lemontron-printer macropad; do
+            mkdir -p "dist/projects/$project"
+            cp dist/index.html "dist/projects/$project/index.html"
+          done
+          cp dist/index.html dist/404.html
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
