@@ -313,7 +313,7 @@ function PhotoGallery({ gallery, className = "" }: { gallery: PhotoGalleryData; 
 
 function ProjectCard({ project }: { project: (typeof projects)[number] }) {
   return (
-    <a className="group block" href={`/projects/${project.slug}`}>
+    <a className="group block" href={`${import.meta.env.BASE_URL}projects/${project.slug}`}>
       <article className="overflow-hidden rounded-3xl border-2 border-ink bg-white shadow-[5px_5px_0_#172036] transition-transform duration-200 group-hover:-translate-y-1">
         <div
           className={`relative flex aspect-[4/3] items-center justify-center overflow-hidden border-b-2 border-ink ${project.color}`}
@@ -434,10 +434,10 @@ function ProjectPage({ project }: { project: (typeof projects)[number] }) {
   return (
     <div className="min-h-screen bg-paper text-ink">
       <header className="mx-auto flex max-w-7xl items-center justify-between px-5 py-6 md:px-10">
-        <a className="font-mono text-sm font-bold" href="/">
+        <a className="font-mono text-sm font-bold" href={import.meta.env.BASE_URL}>
           KANO<span className="text-cobalt">.BUILD</span>
         </a>
-        <a className="nav-link" href="/#projects">
+        <a className="nav-link" href={`${import.meta.env.BASE_URL}#projects`}>
           ← All projects
         </a>
       </header>
@@ -646,7 +646,7 @@ function ProjectPage({ project }: { project: (typeof projects)[number] }) {
       <footer className="border-t-2 border-ink bg-yellow">
         <div className="mx-auto flex max-w-7xl flex-col gap-5 px-5 py-12 md:flex-row md:items-center md:justify-between md:px-10">
           <p className="text-2xl font-bold">Explore another build.</p>
-          <a className="primary-link" href="/#projects">
+          <a className="primary-link" href={`${import.meta.env.BASE_URL}#projects`}>
             View all projects
             <ArrowIcon />
           </a>
@@ -813,7 +813,11 @@ function Portfolio() {
 }
 
 export default function App() {
-  const slug = window.location.pathname.match(/^\/projects\/([^/]+)\/?$/)?.[1];
+  const basePath = import.meta.env.BASE_URL;
+  const pathname = window.location.pathname.startsWith(basePath)
+    ? `/${window.location.pathname.slice(basePath.length)}`
+    : window.location.pathname;
+  const slug = pathname.match(/^\/projects\/([^/]+)\/?$/)?.[1];
   const project = projects.find((item) => item.slug === slug);
 
   if (project) {
