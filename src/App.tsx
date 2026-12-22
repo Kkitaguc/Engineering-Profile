@@ -15,6 +15,7 @@ import battleBotFinalPrecompPerformance from "./assets/battlebot/final_precomp_p
 import battleBotWorkbench from "./assets/battlebot/workbench.webp";
 import battleBotFinals from "./assets/battlebot/finals.webp";
 import battleBotTeam from "./assets/battlebot/team.webp";
+import finishedMacropad from "./assets/Macropad/finished_macropad.png";
 import creoProficiencyBadge from "./assets/badges/creo-proficiency.png";
 import creoRoleBadge from "./assets/badges/creo-role.png";
 import excelBadge from "./assets/badges/excel.png";
@@ -31,6 +32,8 @@ type PhotoGalleryData = { label: string; photos: ProjectPhoto[]; lead?: boolean 
 type ProcessEntry = { title: string; summary: string; video?: ProjectVideo; gallery?: PhotoGalleryData };
 
 const battleBotStory = {
+  role: "Team member · Group 37",
+  processHeading: "From early prints to match day",
   overview:
     "BattleBot was our midterm team project for ME 444: Toy Design. Working within the project’s time and material limits, we set ourselves one goal: build a bot that wasn’t boring. We built a snail-cam flipper driven by a worm-gear motor that could flip opponents weighing up to 5 lb, the class weight limit. High-traction TPU wheels helped the bot grip the arena floor.",
   hero: {
@@ -166,6 +169,27 @@ const battleBotStory = {
   },
 };
 
+type ProjectStory = Partial<typeof battleBotStory>;
+
+const rockyHero: ProjectPhoto = {
+  src: rockyStanced,
+  alt: "Rocky, a walking toy with a small display for a face, standing upright",
+  caption: "Rocky standing upright",
+};
+
+const rockyStory: ProjectStory = {
+  overview:
+    "This Rocky robot was the path we decided to take for the Action Toy project for ME 444. It features interactive speech-to-text action prompting, a chassis with 4 2-DOF legs and a 5th single-DOF leg, along with claws capable of grabbing objects and performing the famous \"thumbs down\" movement.",
+  role:
+    "Designed the main body and rock-like outer shell using Creo and Blender, and assembled the final full assembly.",
+  hero: rockyHero,
+  process: {},
+};
+
+const macropadStory: ProjectStory = {
+  process: {},
+};
+
 type PortfolioProject = {
   slug: string;
   number: string;
@@ -174,9 +198,7 @@ type PortfolioProject = {
   note: string;
   color: string;
   course: string | null;
-  overview?: string;
-  role?: string;
-  story?: typeof battleBotStory;
+  story?: ProjectStory;
   thumbnail?: ProjectPhoto;
   hidden?: boolean;
 };
@@ -190,15 +212,8 @@ const projects: PortfolioProject[] = [
     note: "A fully-articulated, movie-accurate Rocky Toy based off Project Hail Mary, made for the final project for ME 444.",
     color: "bg-[#f2c94c]",
     course: "ME 444 — Toy Design",
-    overview:
-      "This Rocky robot was the path we decided to take for the Action Toy project for ME 444. It features interactive speech-to-text action prompting, a chassis with 4 2-DOF legs and a 5th single-DOF leg, along with claws capable of grabbing objects and performing the famous \"thumbs down\" movement.",
-    role:
-      "Designed the main body and rock-like outer shell using Creo and Blender, and assembled the final full assembly.",
-    thumbnail: {
-      src: rockyStanced,
-      alt: "Rocky, a walking toy with a small display for a face, standing upright",
-      caption: "Rocky standing upright",
-    },
+    thumbnail: rockyHero,
+    story: rockyStory,
   },
   {
     slug: "battlebot",
@@ -218,6 +233,12 @@ const projects: PortfolioProject[] = [
     note: "PCB, enclosure, firmware, and final assembly coming soon.",
     color: "bg-[#8aa7ff]",
     course: null,
+    story: macropadStory,
+    thumbnail: {
+      src: finishedMacropad,
+      alt: "Finished macropad with four blue arrow keys in a gray enclosure",
+      caption: "Finished macropad",
+    },
   },
   {
     slug: "lemontron-printer",
@@ -486,6 +507,12 @@ function ProcessVideo({ clip }: { clip: ProjectVideo }) {
 }
 
 function ProjectPage({ project }: { project: PortfolioProject }) {
+  const story = project.story;
+  const heroVideo = story?.heroVideo;
+  const heroPhoto = story?.hero ?? project.thumbnail;
+  const gallery = story?.gallery;
+  const breakdown = story?.breakdown;
+
   return (
     <div className="min-h-screen bg-paper text-ink">
       <header className="mx-auto flex max-w-7xl items-center justify-between px-5 py-6 md:px-10">
@@ -508,8 +535,7 @@ function ProjectPage({ project }: { project: PortfolioProject }) {
               {project.type}
             </p>
             <p className="max-w-2xl text-lg leading-8 text-ink/65">
-              {project.story?.overview ??
-                project.overview ??
+              {story?.overview ??
                 "Add a short project overview here: the challenge, your role, the timeline, and what you ultimately built."}
             </p>
           </div>
@@ -519,7 +545,7 @@ function ProjectPage({ project }: { project: PortfolioProject }) {
                 ["Course", project.course],
                 ["Institution", "Purdue University"],
                 ["Format", "Team project"],
-                ["My role", project.role ?? (project.story ? "Team member · Group 37" : "Add your responsibilities")],
+                ["My role", story?.role ?? "Add your responsibilities"],
               ].map(([label, value]) => (
                 <div
                   className="border-ink py-5 md:border-r-2 md:px-5 md:first:pl-0 md:last:border-r-0"
@@ -534,32 +560,30 @@ function ProjectPage({ project }: { project: PortfolioProject }) {
             </div>
           )}
           <div className={`mt-10 rounded-3xl border-2 border-ink p-4 ${project.color}`}>
-            {project.story ? (
-              project.story.heroVideo ? (
-                <ProcessVideo clip={project.story.heroVideo} />
-              ) : (
-                <figure className="overflow-hidden rounded-xl border-2 border-ink bg-paper">
-                  <PhotoImage
-                    className="block aspect-[3/2] w-full object-cover"
-                    loading="eager"
-                    photo={project.story.hero}
-                  />
-                  <figcaption className="border-t-2 border-ink px-4 py-3 font-mono text-sm">
-                    {project.story.hero.caption}
-                  </figcaption>
-                </figure>
-              )
+            {heroVideo ? (
+              <ProcessVideo clip={heroVideo} />
+            ) : heroPhoto ? (
+              <figure className="overflow-hidden rounded-xl border-2 border-ink bg-paper">
+                <PhotoImage
+                  className="block aspect-[3/2] w-full object-cover"
+                  loading="eager"
+                  photo={heroPhoto}
+                />
+                <figcaption className="border-t-2 border-ink px-4 py-3 font-mono text-sm">
+                  {heroPhoto.caption}
+                </figcaption>
+              </figure>
             ) : (
               <ImagePlaceholder label="Final project hero" />
             )}
           </div>
-          {project.story && (
+          {gallery && gallery.length > 0 && (
             <section aria-labelledby="build-photos" className="mt-10">
               <h2 id="build-photos" className="mb-4 text-2xl font-bold tracking-tight">
                 Build &amp; competition photos
               </h2>
               <div className="grid gap-4 md:grid-cols-3">
-                {project.story.gallery.map((photo) => (
+                {gallery.map((photo) => (
                   <figure key={photo.src} className="overflow-hidden rounded-xl border-2 border-ink bg-white">
                     <PhotoImage className="block aspect-[3/2] w-full object-cover" loading="lazy" photo={photo} />
                     <figcaption className="border-t-2 border-ink px-4 py-3 font-mono text-sm">
@@ -576,11 +600,11 @@ function ProjectPage({ project }: { project: PortfolioProject }) {
           <div className="mx-auto max-w-7xl px-5 py-16 md:px-10 md:py-24">
             <p className="eyebrow">The process</p>
             <h2 className="mt-4 max-w-3xl text-4xl font-bold tracking-tight md:text-6xl">
-              {project.story ? "From early prints to match day" : "Engineering is an iterative loop."}
+              {story?.processHeading ?? "Engineering is an iterative loop."}
             </h2>
             <div className="mt-14">
               {processSteps.map((step) => {
-                const entry = project.story?.process[step.number];
+                const entry = story?.process?.[step.number];
                 const processGallery = entry?.gallery;
                 const processVideo = entry?.video;
                 const wideCopy = processGallery || (entry && !processVideo);
@@ -636,23 +660,23 @@ function ProjectPage({ project }: { project: PortfolioProject }) {
 
         <section className="mx-auto grid max-w-7xl gap-10 px-5 py-20 md:grid-cols-2 md:px-10 md:py-28">
           <div>
-            <p className="eyebrow">{project.story ? "Competition results" : "Final outcome"}</p>
+            <p className="eyebrow">{story?.outcome ? "Competition results" : "Final outcome"}</p>
             <h2 className="mt-4 text-4xl font-bold tracking-tight md:text-5xl">
-              {project.story ? "Two rounds, two wins" : "What worked—and what’s next."}
+              {story?.outcome ? "Two rounds, two wins" : "What worked—and what’s next."}
             </h2>
           </div>
           <div>
             <p className="text-lg leading-8 text-ink/65">
-              {project.story?.outcome ??
+              {story?.outcome ??
                 "Summarize the final performance, what you learned, and the next improvement you would make with more time."}
             </p>
-            {project.story && (
+            {story?.nextSteps && (
               <p className="mt-4 text-base leading-7 text-ink">
-                <strong>What we’d change:</strong> {project.story.nextSteps}
+                <strong>What we’d change:</strong> {story.nextSteps}
               </p>
             )}
             <div className="mt-8 grid grid-cols-2 gap-4">
-              {(project.story?.metrics ?? [["Key result", "Add metric"], ["Iterations", "Add count"]]).map(([label, value]) => (
+              {(story?.metrics ?? [["Key result", "Add metric"], ["Iterations", "Add count"]]).map(([label, value]) => (
                 <div key={label} className="rounded-2xl border-2 border-ink p-4 sm:p-5">
                   <p className="font-mono text-sm text-ink">{label}</p>
                   <p className="mt-3 text-xl font-bold">{value}</p>
@@ -660,20 +684,20 @@ function ProjectPage({ project }: { project: PortfolioProject }) {
               ))}
             </div>
           </div>
-          {project.story?.outcomePhoto && (
+          {story?.outcomePhoto && (
             <figure className="overflow-hidden rounded-xl border-2 border-ink bg-white md:col-span-2">
               <PhotoImage
                 className="block aspect-[4/3] max-h-[34rem] w-full bg-paper object-contain"
                 loading="lazy"
-                photo={project.story.outcomePhoto}
+                photo={story.outcomePhoto}
               />
               <figcaption className="border-t-2 border-ink px-4 py-3 font-mono text-sm">
-                {project.story.outcomePhoto.caption}
+                {story.outcomePhoto.caption}
               </figcaption>
             </figure>
           )}
         </section>
-        {project.story && (
+        {breakdown && (
           <section aria-labelledby="finished-bot" className="border-t-2 border-ink bg-white">
             <div className="mx-auto max-w-7xl px-5 py-16 md:px-10 md:py-24">
               <p className="eyebrow">Final build breakdown</p>
@@ -683,7 +707,7 @@ function ProjectPage({ project }: { project: PortfolioProject }) {
               <p className="mt-4 max-w-2xl text-base leading-7 text-ink">
                 The finished bot paired a spring-loaded flipper with a low wedge and two independently driven rear wheels. The drawings show how those systems fit together and where the flipper sits before and after it fires.
               </p>
-              <PhotoGallery gallery={project.story.breakdown.assembly} className="mt-8" />
+              <PhotoGallery gallery={breakdown.assembly} className="mt-8" />
               <div className="mt-10 grid items-start gap-5 border-t-2 border-ink/20 pt-8 md:grid-cols-[0.8fr_1.2fr] md:gap-10">
                 <div>
                   <h3 className="text-2xl font-bold tracking-tight">Driver controls</h3>
@@ -692,9 +716,9 @@ function ProjectPage({ project }: { project: PortfolioProject }) {
                   </p>
                 </div>
                 <figure className="min-w-0 overflow-hidden rounded-xl border-2 border-ink bg-paper">
-                  <PhotoImage className="block aspect-[1299/597] w-full object-contain" loading="lazy" photo={project.story.breakdown.controls} />
+                  <PhotoImage className="block aspect-[1299/597] w-full object-contain" loading="lazy" photo={breakdown.controls} />
                   <figcaption className="border-t-2 border-ink px-4 py-3 font-mono text-sm">
-                    {project.story.breakdown.controls.caption}
+                    {breakdown.controls.caption}
                   </figcaption>
                 </figure>
               </div>
